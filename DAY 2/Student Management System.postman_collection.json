@@ -1,0 +1,207 @@
+{
+  "info": {
+    "_postman_id": "d892d867-41e6-40a1-a234-204f45a3d842",
+    "name": "Student Management System",
+    "description": "Run the requests in order to test all student CRUD endpoints. Start the server with `node server.js` first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "studentId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get all students",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 and a student list', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Find students by role",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/role/student"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns only students with the student role', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json()).to.be.an('array');",
+              "  pm.response.json().forEach(function (person) {",
+              "    pm.expect(person.roles).to.eql('student');",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Add student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alex\",\n  \"age\": 21,\n  \"email\": \"alex@example.com\",\n  \"roles\": \"student\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Creates a student with status 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "  const student = pm.response.json();",
+              "  pm.expect(student).to.have.property('_id');",
+              "  pm.expect(student.name).to.eql('Alex');",
+              "  pm.expect(student.age).to.eql(21);",
+              "  pm.expect(student.roles).to.eql('student');",
+              "  pm.collectionVariables.set('studentId', student._id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get student by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns the newly added student', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().name).to.eql('Alex');",
+              "  pm.expect(pm.response.json().roles).to.eql('student');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update student",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alex Updated\",\n  \"age\": 22,\n  \"email\": \"alex.updated@example.com\",\n  \"roles\": \"faculty\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Updates the student with status 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "  const student = pm.response.json();",
+              "  pm.expect(student.name).to.eql('Alex Updated');",
+              "  pm.expect(student.age).to.eql(22);",
+              "  pm.expect(student.roles).to.eql('faculty');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete student",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Deletes the student with status 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm deleted student returns 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/students/{{studentId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 404 for a deleted student', function () {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
